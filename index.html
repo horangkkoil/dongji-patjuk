@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -513,7 +512,7 @@ function drawHearth(firePower,tick) {
     px(13,28-flameHeight,6,flameHeight,C.fireOrange);
 
     if(firePower>=2)px(14,27-flameHeight,4,flameHeight,C.fireYellow);
-    if(firePower>=4)px(15,26-flameHeight,2,flameHeight,'#fff2a6');
+    if(firePower>=4)px(15,26-flameHeight,2,2,'#fff2a6');
 
     if(tick===0&&firePower>=2)px(10,25-flameHeight,2,2,C.fireOrange);
     if(tick===1&&firePower>=3)px(20,24-flameHeight,2,2,C.fireOrange);
@@ -562,31 +561,19 @@ function drawCircularRows(cx,cy,r,color) {
 
 function drawTopCauldron() {
 
-  // 무쇠 솥 외곽
   drawCircularRows(16,16,15,'#202735');
-
-  // 솥 몸체
   drawCircularRows(16,16,14,'#414b60');
-
-  // 테두리
   drawCircularRows(16,16,13,'#78869a');
-
-  // 테두리 안쪽 어두운 선
   drawCircularRows(16,16,12,'#651c30');
-
-  // 팥죽 표면
   drawCircularRows(16,16,11,'#8e2536');
 
-  // 표면의 윤기
   px(10,7,12,1,'#c34a59');
   px(7,10,3,1,'#b43a4b');
   px(22,15,2,3,'#b43a4b');
 
-  // 솥 테두리 하이라이트
   px(11,2,10,1,'#aeb8c5');
   px(5,9,1,4,'#aeb8c5');
   px(26,12,1,5,'#aeb8c5');
-
 }
 
 
@@ -648,7 +635,6 @@ function drawRiceBalls() {
     var x=ballPositions[i][0];
     var y=ballPositions[i][1];
 
-    // 둥근 새알심
     px(x+1,y,2,1,'#fff5e4');
     px(x,y+1,4,2,'#fff5e4');
     px(x+1,y+3,2,1,'#e7d7c4');
@@ -674,11 +660,9 @@ function drawSpoon() {
 
   var pos=spoonPositions[state.stirOffset]||spoonPositions[0];
 
-  // 손잡이
   pixelLine(29,3,pos.x+2,pos.y+2,'#38251d',2);
   pixelLine(28,3,pos.x+2,pos.y+2,'#c18b55',1);
 
-  // 둥근 숟가락 머리
   px(pos.x+1,pos.y,3,1,'#493020');
   px(pos.x,pos.y+1,5,1,'#493020');
   px(pos.x,pos.y+2,5,1,'#493020');
@@ -696,7 +680,6 @@ function drawSpoon() {
 
 function drawFinishedBowl(tick) {
 
-  // 한국식 넓은 나무 쟁반
   px(2, 22, 28, 1, '#d6a568');
   px(2, 23, 28, 4, '#75472f');
   px(3, 27, 26, 1, '#4c3028');
@@ -705,15 +688,10 @@ function drawFinishedBowl(tick) {
   px(5, 26, 22, 1, '#bd8550');
   px(6, 28, 20, 1, '#35252a');
 
-  // 꼬불꼬불한 김
   drawSteam(7, 5, 5, tick, 'rgba(255,255,255,0.78)');
   drawSteam(15, 3, 6, tick + 1, 'rgba(255,255,255,0.88)');
   drawSteam(22, 5, 5, tick + 2, 'rgba(255,255,255,0.78)');
 
-  // 한국식 넓고 둥근 사기그릇
-  // 입구부터 바닥까지 폭이 넓게 유지되는 형태
-
-  // 그릇 외곽 실루엣
   px(6, 12, 20, 1, '#fff0d8');
   px(5, 13, 22, 2, '#ead9bd');
   px(5, 15, 22, 2, '#e2cfb0');
@@ -723,35 +701,27 @@ function drawFinishedBowl(tick) {
   px(8, 20, 16, 1, '#9e8061');
   px(9, 21, 14, 1, '#8d725b');
 
-  // 그릇 바닥의 둥근 굽
   px(10, 22, 12, 1, '#754f40');
 
-  // 그릇 테두리
   px(7, 12, 18, 1, '#fff8e9');
   px(6, 13, 20, 1, '#f5e8d0');
 
-  // 그릇 왼쪽 하이라이트
   px(6, 14, 1, 3, '#fff8e9');
   px(7, 17, 1, 2, '#ead9bd');
 
-  // 팥죽 표면
   px(9, 13, 14, 1, '#c34a59');
   px(7, 14, 18, 1, '#a53245');
   px(8, 15, 16, 1, '#8e2536');
 
-  // 팥죽 윤기
   px(11, 13, 10, 1, '#d25461');
 
-  // 새알심
   px(9, 13, 3, 2, C.ball);
   px(15, 14, 3, 2, C.ball);
   px(21, 13, 3, 2, C.ball);
 
-  // 새알심 하이라이트
   px(9, 13, 1, 1, '#ffffff');
   px(15, 14, 1, 1, '#ffffff');
   px(21, 13, 1, 1, '#ffffff');
-
 }
 
 
@@ -768,27 +738,20 @@ function drawScene() {
   var tick=Math.floor(state.animFrame/12)%2;
 
   if(state.step===1) {
-
     drawSideCauldron(tick,state.count);
 
   } else if(state.step===2) {
-
-    // 축소 없이 32x32 전체 사용
     drawTopCauldron();
     drawSimmer();
     drawRiceBalls();
 
   } else if(state.step===3) {
-
-    // 축소 없이 32x32 전체 사용
     drawTopCauldron();
     drawRiceBalls();
     drawSpoon();
 
   } else {
-
     drawFinishedBowl(tick);
-
   }
 
   requestAnimationFrame(drawScene);
@@ -898,17 +861,147 @@ canvas.addEventListener('click',handleAction);
 
 var MAX_PAYLOAD_LENGTH=8192;
 
+// 압축 해제 후 허용할 최대 데이터 크기
+var MAX_DECOMPRESSED_SIZE=2048;
+
 var MAX_FIELD_LENGTH={
   t:15,
   m:120,
   f:15
 };
 
-function encodeData(obj) {
+
+// 기존 인코딩 방식
+// 이전에 공유한 링크와의 호환성을 위해 유지
+function encodeLegacyData(obj) {
   return btoa(encodeURIComponent(JSON.stringify(obj)));
 }
 
-function decodeData(str) {
+
+// 새 인코딩 방식
+// gzip 압축 후 URL-safe Base64로 변환
+async function encodeData(obj) {
+
+  var json=JSON.stringify(obj);
+
+  // 기존 방식의 결과도 준비
+  var legacy=encodeLegacyData(obj);
+
+  // 브라우저가 압축을 지원하지 않으면 기존 방식 사용
+  if(!('CompressionStream' in window)) {
+    return legacy;
+  }
+
+  try {
+
+    var stream=new Blob([json])
+      .stream()
+      .pipeThrough(new CompressionStream('gzip'));
+
+    var compressed=new Uint8Array(
+      await new Response(stream).arrayBuffer()
+    );
+
+    var binary='';
+
+    for(var i=0;i<compressed.length;i++) {
+      binary+=String.fromCharCode(compressed[i]);
+    }
+
+    // URL에 안전한 Base64 문자열로 변환
+    var encoded=btoa(binary)
+      .replace(/\+/g,'-')
+      .replace(/\//g,'_')
+      .replace(/=+$/g,'');
+
+    // ~ 표시로 새 압축 형식 구분
+    var packed='~'+encoded;
+
+    // 압축 결과가 더 짧을 때만 사용
+    return packed.length<legacy.length?packed:legacy;
+
+  } catch(e) {
+    // 압축 실패 시 기존 방식으로 대체
+    return legacy;
+  }
+}
+
+
+// 압축 데이터 해제
+async function decompressPayload(encoded) {
+
+  if(!('DecompressionStream' in window)) {
+    throw new Error('압축 해제를 지원하지 않는 브라우저입니다.');
+  }
+
+  // URL-safe Base64 문자만 허용
+  if(
+    typeof encoded!=='string' ||
+    !/^[A-Za-z0-9_-]+$/.test(encoded)
+  ) {
+    throw new Error('잘못된 압축 데이터입니다.');
+  }
+
+  var base64=encoded
+    .replace(/-/g,'+')
+    .replace(/_/g,'/');
+
+  var padded=base64+'='.repeat((4-base64.length%4)%4);
+
+  var binary=atob(padded);
+
+  var bytes=Uint8Array.from(
+    binary,
+    function(char) {
+      return char.charCodeAt(0);
+    }
+  );
+
+  var stream=new Blob([bytes])
+    .stream()
+    .pipeThrough(new DecompressionStream('gzip'));
+
+  var reader=stream.getReader();
+  var chunks=[];
+  var totalSize=0;
+
+  try {
+
+    while(true) {
+
+      var result=await reader.read();
+
+      if(result.done)break;
+
+      totalSize+=result.value.length;
+
+      // 비정상적으로 큰 압축 해제 결과 차단
+      if(totalSize>MAX_DECOMPRESSED_SIZE) {
+        await reader.cancel();
+        throw new Error('압축 해제 데이터가 너무 큽니다.');
+      }
+
+      chunks.push(result.value);
+    }
+
+  } finally {
+    reader.releaseLock();
+  }
+
+  var output=new Uint8Array(totalSize);
+  var offset=0;
+
+  for(var i=0;i<chunks.length;i++) {
+    output.set(chunks[i],offset);
+    offset+=chunks[i].length;
+  }
+
+  return new TextDecoder('utf-8',{fatal:true}).decode(output);
+}
+
+
+// 공유 데이터 해독 및 검증
+async function decodeData(str) {
 
   // 데이터가 없거나 지나치게 길면 거부
   if(
@@ -921,9 +1014,20 @@ function decodeData(str) {
 
   try {
 
-    var decoded=JSON.parse(
-      decodeURIComponent(atob(str))
-    );
+    var json;
+
+    if(str.startsWith('~')) {
+
+      // 새 압축 방식
+      json=await decompressPayload(str.slice(1));
+
+    } else {
+
+      // 기존 방식
+      json=decodeURIComponent(atob(str));
+    }
+
+    var decoded=JSON.parse(json);
 
     // 배열이나 null 등 객체 형식이 아닌 데이터 거부
     if(
@@ -987,40 +1091,65 @@ function showToast(text) {
 // 16. 덕담 공유
 // ==================================================
 
-document.getElementById('share-btn').addEventListener('click',function() {
+document.getElementById('share-btn').addEventListener('click',async function() {
 
-  // 입력값 길이를 다시 확인해 공유 데이터 생성
-  var to=document.getElementById('to-input').value.trim().slice(0,15)||'소중한 분께';
+  var shareButton=document.getElementById('share-btn');
 
-  var msg=document.getElementById('msg-input').value.trim().slice(0,120)||
-    '따뜻한 동지 팥죽 한 그릇 드시고, 올 한 해 나쁜 액운은 모두 털어내세요! 작은 설 복 많이 받으세요';
+  // 중복 클릭 방지
+  if(shareButton.disabled)return;
 
-  var from=document.getElementById('from-input').value.trim().slice(0,15)||'마음을 담아';
+  shareButton.disabled=true;
 
-  var payload=encodeData({
-    t:to,
-    m:msg,
-    f:from
-  });
+  try {
 
-  var share=new URL(window.location.href);
+    // 입력값 길이를 다시 확인해 공유 데이터 생성
+    var to=document.getElementById('to-input').value.trim().slice(0,15)||'소중한 분께';
 
-  share.search='';
-  share.searchParams.set('p',payload);
+    var msg=document.getElementById('msg-input').value.trim().slice(0,120)||
+      '따뜻한 동지 팥죽 한 그릇 드시고, 올 한 해 나쁜 액운은 모두 털어내세요! 작은 설 복 많이 받으세요';
 
-  var shareUrl=share.toString();
+    var from=document.getElementById('from-input').value.trim().slice(0,15)||'마음을 담아';
 
-  if(navigator.clipboard&&window.isSecureContext) {
-
-    navigator.clipboard.writeText(shareUrl).then(function() {
-      playRetroSound('clear');
-      showToast('📋 팥죽 배달 링크가 복사되었습니다!');
-    }).catch(function() {
-      prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+    // 압축 인코딩
+    var payload=await encodeData({
+      t:to,
+      m:msg,
+      f:from
     });
 
-  } else {
-    prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+    var share=new URL(window.location.href);
+
+    share.search='';
+    share.searchParams.set('p',payload);
+
+    var shareUrl=share.toString();
+
+    if(navigator.clipboard&&window.isSecureContext) {
+
+      try {
+
+        await navigator.clipboard.writeText(shareUrl);
+
+        playRetroSound('clear');
+        showToast('📋 팥죽 배달 링크가 복사되었습니다!');
+
+      } catch(e) {
+
+        prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+      }
+
+    } else {
+
+      prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+    }
+
+  } catch(e) {
+
+    showToast('링크 생성에 실패했습니다. 다시 시도해 주세요.');
+
+  } finally {
+
+    shareButton.disabled=false;
   }
 
 });
@@ -1068,13 +1197,13 @@ document.getElementById('make-own-btn').addEventListener('click',restartProcess)
 // 18. 초기화 및 배달받은 링크 처리
 // ==================================================
 
-function init() {
+async function init() {
 
   var params=new URLSearchParams(window.location.search);
   var p=params.get('p');
 
-  // URL 데이터 검증은 decodeData 내부에서도 수행
-  var data=p?decodeData(p):null;
+  // 압축 및 기존 방식 모두 지원
+  var data=p?await decodeData(p):null;
 
   if(data) {
 
@@ -1093,6 +1222,7 @@ function init() {
     document.getElementById('view-from').textContent='From. '+data.f;
 
   } else {
+
     updateUI();
   }
 
