@@ -1,0 +1,1106 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<meta http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'none'; font-src 'none'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+
+<title>동지 팥죽 끓이기 & 덕담 배달</title>
+
+<style>
+:root {
+  --bg-color:#181425;
+  --panel-bg:#262b44;
+  --border-light:#8b9bb4;
+  --border-dark:#181425;
+  --accent-red:#e43b44;
+  --accent-red-dark:#a22633;
+  --accent-gold:#fee761;
+  --text-white:#fff;
+  --text-gray:#c0cbdc;
+}
+
+* {
+  box-sizing:border-box;
+  user-select:none;
+  -webkit-tap-highlight-color:transparent;
+}
+
+body {
+  margin:0;
+  padding:16px;
+  background-color:var(--bg-color);
+  background-image:radial-gradient(#262b44 1px,transparent 1px);
+  background-size:16px 16px;
+  color:var(--text-white);
+  font-family:monospace;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:100vh;
+}
+
+.game-container {
+  width:100%;
+  max-width:420px;
+  background:var(--panel-bg);
+  border:4px solid var(--text-white);
+  box-shadow:0 0 0 4px var(--border-dark),8px 8px 0 rgba(0,0,0,.5);
+  padding:20px;
+}
+
+.header {
+  text-align:center;
+  border-bottom:4px dashed var(--border-light);
+  padding-bottom:12px;
+  margin-bottom:16px;
+}
+
+.badge {
+  display:inline-block;
+  background:var(--accent-red);
+  padding:2px 8px;
+  font-size:12px;
+  margin-bottom:6px;
+  box-shadow:2px 2px 0 #000;
+}
+
+h1 {
+  margin:4px 0;
+  font-size:24px;
+  color:var(--accent-gold);
+  text-shadow:2px 2px 0 #000;
+}
+
+.subtitle {
+  font-size:14px;
+  color:var(--text-gray);
+  margin:0;
+  line-height:1.5;
+}
+
+.stage-box {
+  background:#14101d;
+  border:4px solid #000;
+  padding:12px;
+  text-align:center;
+  margin-bottom:16px;
+  position:relative;
+  overflow:hidden;
+  width:100%;
+}
+
+canvas {
+  width:min(100%,300px);
+  height:auto;
+  aspect-ratio:1/1;
+  image-rendering:pixelated;
+  cursor:pointer;
+  display:block;
+  margin:0 auto;
+}
+
+.tap-hint {
+  position:absolute;
+  bottom:10px;
+  left:50%;
+  transform:translateX(-50%);
+  background:rgba(0,0,0,.75);
+  color:var(--accent-gold);
+  padding:4px 10px;
+  font-size:13px;
+  border:2px solid var(--accent-gold);
+  animation:blink 1s infinite;
+  pointer-events:none;
+  white-space:nowrap;
+}
+
+@keyframes blink {
+  0%,100% {opacity:1}
+  50% {opacity:.3}
+}
+
+.progress-wrap {margin-bottom:16px}
+
+.step-label {
+  display:flex;
+  justify-content:space-between;
+  font-size:14px;
+  margin-bottom:6px;
+  color:var(--accent-gold);
+}
+
+.progress-bar {
+  width:100%;
+  height:18px;
+  background:#14101d;
+  border:3px solid #000;
+  padding:2px;
+}
+
+.progress-fill {
+  height:100%;
+  width:0%;
+  background:var(--accent-red);
+  transition:width .15s steps(4);
+}
+
+.btn {
+  width:100%;
+  padding:14px;
+  font-family:monospace;
+  font-size:18px;
+  color:#fff;
+  background:var(--accent-red);
+  border:4px solid #000;
+  box-shadow:inset -4px -4px 0 var(--accent-red-dark),inset 4px 4px 0 #ff7777;
+  cursor:pointer;
+  text-shadow:2px 2px 0 #000;
+  margin-top:8px;
+}
+
+.btn:active {
+  transform:translateY(2px);
+}
+
+.btn-secondary {
+  background:#3e8948;
+  box-shadow:inset -4px -4px 0 #265c42,inset 4px 4px 0 #63c74d;
+}
+
+.btn-restart {
+  background:#414b60;
+  box-shadow:inset -4px -4px 0 #252b3b,inset 4px 4px 0 #78869a;
+  font-size:15px;
+}
+
+.form-group {
+  margin-bottom:12px;
+  text-align:left;
+}
+
+label {
+  display:block;
+  font-size:14px;
+  color:var(--accent-gold);
+  margin-bottom:4px;
+}
+
+input,textarea {
+  width:100%;
+  background:#14101d;
+  border:3px solid #000;
+  color:#fff;
+  font-family:monospace;
+  font-size:15px;
+  padding:10px;
+  outline:none;
+  user-select:text;
+}
+
+input:focus,textarea:focus {
+  border-color:var(--accent-gold);
+}
+
+textarea {
+  resize:none;
+  height:84px;
+  line-height:1.4;
+}
+
+.letter-box {
+  background:#f4e4c1;
+  color:#2c1e16;
+  border:4px solid #000;
+  padding:16px;
+  margin-bottom:16px;
+  box-shadow:inset -4px -4px 0 #d5bd92;
+  text-align:left;
+}
+
+.letter-to {
+  font-size:16px;
+  font-weight:bold;
+  border-bottom:2px dashed #8c6d46;
+  padding-bottom:6px;
+  margin-bottom:10px;
+  color:#a22633;
+}
+
+.letter-msg {
+  font-size:16px;
+  line-height:1.5;
+  white-space:pre-wrap;
+  word-break:break-word;
+  margin-bottom:12px;
+  min-height:60px;
+}
+
+.letter-from {
+  text-align:right;
+  font-size:15px;
+  color:#5a3e28;
+}
+
+.hidden {display:none!important}
+
+.toast {
+  position:fixed;
+  bottom:24px;
+  left:50%;
+  transform:translateX(-50%);
+  background:var(--accent-gold);
+  color:#000;
+  border:3px solid #000;
+  padding:10px 18px;
+  font-size:15px;
+  box-shadow:4px 4px 0 #000;
+  z-index:100;
+  width:max-content;
+  max-width:90%;
+  text-align:center;
+}
+
+@media(max-width:380px) {
+  body {padding:10px}
+  .game-container {padding:14px}
+  h1 {font-size:21px}
+  .stage-box {padding:8px}
+  .tap-hint {font-size:11px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="game-container">
+
+  <div class="header">
+    <div class="badge">작은 설 · 동지(冬至)</div>
+    <h1 id="main-title">가마솥 팥죽 끓이기</h1>
+    <p class="subtitle" id="main-subtitle">
+      정성을 담아 팥죽을 끓여 액운을 쫓아내세요!
+    </p>
+  </div>
+
+  <div class="stage-box">
+    <canvas id="pixelCanvas" width="32" height="32"></canvas>
+    <div class="tap-hint" id="tap-hint">
+      👆 가마솥을 터치하세요!
+    </div>
+  </div>
+
+  <div id="cook-mode">
+
+    <div class="progress-wrap">
+      <div class="step-label">
+        <span id="step-title">STEP 1. 장작불 지피기</span>
+        <span id="step-count">0 / 5</span>
+      </div>
+
+      <div class="progress-bar">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <button class="btn" id="action-btn">
+      🔥 불 지피기 (클릭!)
+    </button>
+
+    <button class="btn btn-restart" id="restart-btn-cook">
+      ↻ 처음부터 다시
+    </button>
+
+  </div>
+
+  <div id="write-mode" class="hidden">
+
+    <div class="form-group">
+      <label>받는 사람 (To.)</label>
+      <input type="text" id="to-input" maxlength="15" placeholder="예: 사랑하는 엄마">
+    </div>
+
+    <div class="form-group">
+      <label>동지 덕담 한마디</label>
+      <textarea id="msg-input" maxlength="120" placeholder="따뜻한 팥죽 한 그릇 드시고 나쁜 액운은 훌훌 털어내세요! 작은 설 복 많이 받으세요"></textarea>
+    </div>
+
+    <div class="form-group">
+      <label>보내는 사람 (From.)</label>
+      <input type="text" id="from-input" maxlength="15" placeholder="예: 홍길동 드림">
+    </div>
+
+    <button class="btn btn-secondary" id="share-btn">
+      🔗 팥죽 배달 링크 복사하기
+    </button>
+
+    <button class="btn btn-restart" id="restart-btn-write">
+      ↻ 처음부터 다시
+    </button>
+
+  </div>
+
+  <div id="view-mode" class="hidden">
+
+    <div class="letter-box">
+      <div class="letter-to" id="view-to"></div>
+      <div class="letter-msg" id="view-msg"></div>
+      <div class="letter-from" id="view-from"></div>
+    </div>
+
+    <button class="btn" id="make-own-btn">
+      🥣 나도 팥죽 끓여서 보내기
+    </button>
+
+  </div>
+
+</div>
+
+<script>
+
+// ==================================================
+// 1. 사운드
+// ==================================================
+
+var AudioContextClass=window.AudioContext||window.webkitAudioContext;
+var audioCtx=AudioContextClass?new AudioContextClass():null;
+
+function playRetroSound(type) {
+  try {
+    if(!audioCtx)return;
+    if(audioCtx.state==='suspended')audioCtx.resume();
+
+    var osc=audioCtx.createOscillator();
+    var gain=audioCtx.createGain();
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    var now=audioCtx.currentTime;
+
+    if(type==='tap') {
+      osc.type='square';
+      osc.frequency.setValueAtTime(280,now);
+      osc.frequency.exponentialRampToValueAtTime(520,now+.08);
+      gain.gain.setValueAtTime(.1,now);
+      gain.gain.exponentialRampToValueAtTime(.01,now+.08);
+      osc.start(now);
+      osc.stop(now+.08);
+
+    } else if(type==='plop') {
+      osc.type='triangle';
+      osc.frequency.setValueAtTime(400,now);
+      osc.frequency.exponentialRampToValueAtTime(750,now+.12);
+      gain.gain.setValueAtTime(.15,now);
+      gain.gain.exponentialRampToValueAtTime(.01,now+.12);
+      osc.start(now);
+      osc.stop(now+.12);
+
+    } else if(type==='clear') {
+      osc.type='square';
+      var notes=[523.25,659.25,783.99,1046.50];
+      for(var i=0;i<notes.length;i++) {
+        osc.frequency.setValueAtTime(notes[i],now+i*.09);
+      }
+      gain.gain.setValueAtTime(.12,now);
+      gain.gain.exponentialRampToValueAtTime(.01,now+.4);
+      osc.start(now);
+      osc.stop(now+.4);
+    }
+  } catch(e){}
+}
+
+
+// ==================================================
+// 2. 캔버스와 상태
+// ==================================================
+
+var canvas=document.getElementById('pixelCanvas');
+var ctx=canvas.getContext('2d');
+
+var C={
+  potDark:'#252b3b',
+  potMid:'#414b60',
+  potLight:'#78869a',
+  soup:'#8e2536',
+  soupLight:'#c34a59',
+  soupDark:'#651c30',
+  ball:'#fff5e4',
+  fireRed:'#e43b44',
+  fireOrange:'#f77622',
+  fireYellow:'#fee761',
+  wood:'#733e39',
+  steam:'rgba(255,255,255,0.75)',
+  bowl:'#ead9bd',
+  bowlShadow:'#b69a77'
+};
+
+var state={
+  step:1,
+  count:0,
+  maxCount:5,
+  saealsim:0,
+  animFrame:0,
+  stirOffset:0
+};
+
+
+// ==================================================
+// 3. 픽셀 도구
+// ==================================================
+
+function px(x,y,w,h,color) {
+  ctx.fillStyle=color;
+  ctx.fillRect(Math.floor(x),Math.floor(y),Math.floor(w),Math.floor(h));
+}
+
+function pixelLine(x1,y1,x2,y2,color,size) {
+  var dx=Math.abs(x2-x1);
+  var dy=Math.abs(y2-y1);
+  var sx=x1<x2?1:-1;
+  var sy=y1<y2?1:-1;
+  var err=dx-dy;
+
+  while(true) {
+    px(x1,y1,size,size,color);
+    if(x1===x2&&y1===y2)break;
+    var e2=2*err;
+    if(e2>-dy){err-=dy;x1+=sx;}
+    if(e2<dx){err+=dx;y1+=sy;}
+  }
+}
+
+function drawSteam(x,y,height,phase,color) {
+  color=color||C.steam;
+  var pattern=[0,0,1,2,1,0];
+
+  for(var j=0;j<height;j++) {
+    var shift=pattern[(j+phase)%pattern.length];
+    px(x+shift,y+j,1,1,color);
+  }
+}
+
+
+// ==================================================
+// 4. STEP 1 - 아궁이
+// ==================================================
+
+function drawHearth(firePower,tick) {
+
+  px(5,21,22,8,'#754b3d');
+  px(7,22,18,6,'#a56845');
+  px(9,23,14,5,'#3b2630');
+  px(10,24,12,4,'#17131f');
+
+  px(7,27,18,2,'#56352e');
+  px(9,26,14,2,'#87513a');
+
+  if(firePower>=2)px(8,24,7,2,'#a7653d');
+  if(firePower>=3)px(17,24,7,2,'#a7653d');
+  if(firePower>=4)px(11,22,10,2,'#70402f');
+  if(firePower>=5)px(12,21,8,2,'#b16b40');
+
+  px(9,22,14,6,'#2a1a25');
+  px(10,23,12,5,'#a52f32');
+
+  if(firePower>0) {
+    var flameHeight=1+firePower;
+
+    px(11,28-flameHeight,10,flameHeight,C.fireRed);
+    px(13,28-flameHeight,6,flameHeight,C.fireOrange);
+
+    if(firePower>=2)px(14,27-flameHeight,4,flameHeight,C.fireYellow);
+    if(firePower>=4)px(15,26-flameHeight,2,flameHeight,'#fff2a6');
+
+    if(tick===0&&firePower>=2)px(10,25-flameHeight,2,2,C.fireOrange);
+    if(tick===1&&firePower>=3)px(20,24-flameHeight,2,2,C.fireOrange);
+  }
+}
+
+function drawSideCauldron(tick,firePower) {
+
+  px(2,11,4,4,'#303746');
+  px(26,11,4,4,'#303746');
+
+  px(4,9,24,3,'#9299a5');
+  px(3,11,26,2,'#555e70');
+  px(4,13,24,8,'#3c465b');
+  px(6,21,20,2,'#283142');
+  px(9,23,14,1,'#202735');
+
+  px(5,13,2,7,'#69778e');
+  px(7,20,18,1,'#56647b');
+
+  px(4,9,24,1,'#c0c5c9');
+  px(6,10,20,2,'#762536');
+  px(8,10,16,1,'#b43a4b');
+
+  drawHearth(firePower,tick);
+
+  if(firePower>=2) {
+    drawSteam(8,4,5,tick);
+    drawSteam(15,2,7,tick+1);
+    drawSteam(23,4,5,tick+2);
+  }
+}
+
+
+// ==================================================
+// 5. STEP 2, 3 - 완전한 원형 가마솥
+// ==================================================
+
+function drawCircularRows(cx,cy,r,color) {
+
+  for(var y=-r;y<=r;y++) {
+    var width=Math.floor(2*Math.sqrt(r*r-y*y));
+    px(cx-Math.floor(width/2),cy+y,width,1,color);
+  }
+}
+
+function drawTopCauldron() {
+
+  // 무쇠 솥 외곽
+  drawCircularRows(16,16,15,'#202735');
+
+  // 솥 몸체
+  drawCircularRows(16,16,14,'#414b60');
+
+  // 테두리
+  drawCircularRows(16,16,13,'#78869a');
+
+  // 테두리 안쪽 어두운 선
+  drawCircularRows(16,16,12,'#651c30');
+
+  // 팥죽 표면
+  drawCircularRows(16,16,11,'#8e2536');
+
+  // 표면의 윤기
+  px(10,7,12,1,'#c34a59');
+  px(7,10,3,1,'#b43a4b');
+  px(22,15,2,3,'#b43a4b');
+
+  // 솥 테두리 하이라이트
+  px(11,2,10,1,'#aeb8c5');
+  px(5,9,1,4,'#aeb8c5');
+  px(26,12,1,5,'#aeb8c5');
+
+}
+
+
+// ==================================================
+// 6. 뭉근하게 끓어오르는 팥죽
+// ==================================================
+
+function drawSimmer() {
+
+  var phase=Math.floor(state.animFrame/32)%4;
+
+  var bubbles=[
+    [[9,12,5,3],[19,17,5,3]],
+    [[8,11,6,4],[18,16,6,4]],
+    [[11,10,6,4],[17,15,5,4]],
+    [[10,12,6,3],[19,14,5,3]]
+  ];
+
+  var current=bubbles[phase];
+
+  for(var i=0;i<current.length;i++) {
+    var b=current[i];
+
+    px(b[0],b[1],b[2],b[3],'#a53245');
+    px(b[0]+1,b[1],b[2]-2,1,'#d25461');
+
+    if(phase===1||phase===2) {
+      px(b[0]+2,b[1]+1,2,1,'#e06a72');
+    }
+  }
+
+  if(phase===1||phase===2) {
+    px(14,7,4,1,'#d25461');
+    px(13,8,6,1,'#b43a4b');
+  }
+
+  if(phase===3) {
+    px(12,19,7,1,'#742036');
+    px(14,20,4,1,'#8e2536');
+  }
+}
+
+
+// ==================================================
+// 7. 새알심
+// ==================================================
+
+var ballPositions=[
+  [6,11],
+  [14,8],
+  [22,11],
+  [9,19],
+  [19,19]
+];
+
+function drawRiceBalls() {
+
+  for(var i=0;i<state.saealsim;i++) {
+    var x=ballPositions[i][0];
+    var y=ballPositions[i][1];
+
+    // 둥근 새알심
+    px(x+1,y,2,1,'#fff5e4');
+    px(x,y+1,4,2,'#fff5e4');
+    px(x+1,y+3,2,1,'#e7d7c4');
+
+    px(x+1,y+1,1,1,'#ffffff');
+  }
+}
+
+
+// ==================================================
+// 8. STEP 3 - 주걱
+// ==================================================
+
+function drawSpoon() {
+
+  var spoonPositions=[
+    {x:7,y:13},
+    {x:12,y:17},
+    {x:19,y:16},
+    {x:21,y:11},
+    {x:12,y:9}
+  ];
+
+  var pos=spoonPositions[state.stirOffset]||spoonPositions[0];
+
+  // 손잡이
+  pixelLine(29,3,pos.x+2,pos.y+2,'#38251d',2);
+  pixelLine(28,3,pos.x+2,pos.y+2,'#c18b55',1);
+
+  // 둥근 숟가락 머리
+  px(pos.x+1,pos.y,3,1,'#493020');
+  px(pos.x,pos.y+1,5,1,'#493020');
+  px(pos.x,pos.y+2,5,1,'#493020');
+  px(pos.x+1,pos.y+3,3,1,'#493020');
+
+  px(pos.x+1,pos.y+1,3,1,'#c18b55');
+  px(pos.x+1,pos.y+2,3,1,'#c18b55');
+  px(pos.x+2,pos.y+1,1,1,'#e2b77b');
+}
+
+
+// ==================================================
+// 9. 완성 장면 - 한국식 둥근 사발
+// ==================================================
+
+function drawFinishedBowl(tick) {
+
+  // 한국식 넓은 나무 쟁반
+  px(2, 22, 28, 1, '#d6a568');
+  px(2, 23, 28, 4, '#75472f');
+  px(3, 27, 26, 1, '#4c3028');
+  px(4, 23, 24, 1, '#c18a50');
+  px(4, 25, 24, 1, '#a66f40');
+  px(5, 26, 22, 1, '#bd8550');
+  px(6, 28, 20, 1, '#35252a');
+
+  // 꼬불꼬불한 김
+  drawSteam(7, 5, 5, tick, 'rgba(255,255,255,0.78)');
+  drawSteam(15, 3, 6, tick + 1, 'rgba(255,255,255,0.88)');
+  drawSteam(22, 5, 5, tick + 2, 'rgba(255,255,255,0.78)');
+
+  // 한국식 넓고 둥근 사기그릇
+  // 입구부터 바닥까지 폭이 넓게 유지되는 형태
+
+  // 그릇 외곽 실루엣
+  px(6, 12, 20, 1, '#fff0d8');
+  px(5, 13, 22, 2, '#ead9bd');
+  px(5, 15, 22, 2, '#e2cfb0');
+  px(6, 17, 20, 1, '#d5c09f');
+  px(6, 18, 20, 1, '#c8ad8c');
+  px(7, 19, 18, 1, '#b69a77');
+  px(8, 20, 16, 1, '#9e8061');
+  px(9, 21, 14, 1, '#8d725b');
+
+  // 그릇 바닥의 둥근 굽
+  px(10, 22, 12, 1, '#754f40');
+
+  // 그릇 테두리
+  px(7, 12, 18, 1, '#fff8e9');
+  px(6, 13, 20, 1, '#f5e8d0');
+
+  // 그릇 왼쪽 하이라이트
+  px(6, 14, 1, 3, '#fff8e9');
+  px(7, 17, 1, 2, '#ead9bd');
+
+  // 팥죽 표면
+  px(9, 13, 14, 1, '#c34a59');
+  px(7, 14, 18, 1, '#a53245');
+  px(8, 15, 16, 1, '#8e2536');
+
+  // 팥죽 윤기
+  px(11, 13, 10, 1, '#d25461');
+
+  // 새알심
+  px(9, 13, 3, 2, C.ball);
+  px(15, 14, 3, 2, C.ball);
+  px(21, 13, 3, 2, C.ball);
+
+  // 새알심 하이라이트
+  px(9, 13, 1, 1, '#ffffff');
+  px(15, 14, 1, 1, '#ffffff');
+  px(21, 13, 1, 1, '#ffffff');
+
+}
+
+
+// ==================================================
+// 10. 전체 장면
+// ==================================================
+
+function drawScene() {
+
+  ctx.clearRect(0,0,32,32);
+
+  state.animFrame++;
+
+  var tick=Math.floor(state.animFrame/12)%2;
+
+  if(state.step===1) {
+
+    drawSideCauldron(tick,state.count);
+
+  } else if(state.step===2) {
+
+    // 축소 없이 32x32 전체 사용
+    drawTopCauldron();
+    drawSimmer();
+    drawRiceBalls();
+
+  } else if(state.step===3) {
+
+    // 축소 없이 32x32 전체 사용
+    drawTopCauldron();
+    drawRiceBalls();
+    drawSpoon();
+
+  } else {
+
+    drawFinishedBowl(tick);
+
+  }
+
+  requestAnimationFrame(drawScene);
+}
+
+
+// ==================================================
+// 11. 단계 설정
+// ==================================================
+
+var stepConfig={
+  1:{
+    title:'STEP 1. 장작불 지피기',
+    btn:'🔥 불 지피기 (클릭!)',
+    hint:'👆 장작을 더 넣어 아궁이 불을 키우세요!',
+    max:5
+  },
+  2:{
+    title:'STEP 2. 새알심 빚어 넣기',
+    btn:'⚪ 새알심 퐁당 넣기',
+    hint:'👆 동글동글 새알심을 넣어주세요!',
+    max:5
+  },
+  3:{
+    title:'STEP 3. 주걱으로 휘젓기',
+    btn:'🥄 팥죽 휘젓기',
+    hint:'👆 주걱으로 골고루 저어주세요!',
+    max:5
+  }
+};
+
+
+// ==================================================
+// 12. UI 업데이트
+// ==================================================
+
+function updateUI() {
+
+  if(state.step<=3) {
+
+    var cfg=stepConfig[state.step];
+
+    document.getElementById('step-title').textContent=cfg.title;
+    document.getElementById('step-count').textContent=state.count+' / '+cfg.max;
+    document.getElementById('action-btn').textContent=cfg.btn;
+    document.getElementById('tap-hint').textContent=cfg.hint;
+
+    var totalProgress=((state.step-1)*5+state.count)/15*100;
+
+    document.getElementById('progress-fill').style.width=totalProgress+'%';
+
+  } else {
+
+    document.getElementById('cook-mode').classList.add('hidden');
+    document.getElementById('write-mode').classList.remove('hidden');
+    document.getElementById('tap-hint').classList.add('hidden');
+
+    document.getElementById('main-title').textContent='동지 팥죽 완성! 🥣';
+    document.getElementById('main-subtitle').textContent='이제 따뜻한 덕담을 담아 배달해 보세요.';
+
+    document.getElementById('progress-fill').style.width='100%';
+
+    playRetroSound('clear');
+  }
+}
+
+
+// ==================================================
+// 13. 액션 처리
+// ==================================================
+
+function handleAction() {
+
+  if(state.step>3)return;
+
+  var cfg=stepConfig[state.step];
+
+  state.count++;
+
+  if(state.step===1) {
+    playRetroSound('tap');
+
+  } else if(state.step===2) {
+    state.saealsim=state.count;
+    playRetroSound('plop');
+
+  } else if(state.step===3) {
+    state.stirOffset=state.count-1;
+    playRetroSound('tap');
+  }
+
+  if(state.count>=cfg.max) {
+    state.step++;
+    state.count=0;
+  }
+
+  updateUI();
+}
+
+document.getElementById('action-btn').addEventListener('click',handleAction);
+canvas.addEventListener('click',handleAction);
+
+
+// ==================================================
+// 14. 공유 링크 인코딩 / 디코딩
+// ==================================================
+
+var MAX_PAYLOAD_LENGTH=8192;
+
+var MAX_FIELD_LENGTH={
+  t:15,
+  m:120,
+  f:15
+};
+
+function encodeData(obj) {
+  return btoa(encodeURIComponent(JSON.stringify(obj)));
+}
+
+function decodeData(str) {
+
+  // 데이터가 없거나 지나치게 길면 거부
+  if(
+    typeof str!=='string' ||
+    str.length===0 ||
+    str.length>MAX_PAYLOAD_LENGTH
+  ) {
+    return null;
+  }
+
+  try {
+
+    var decoded=JSON.parse(
+      decodeURIComponent(atob(str))
+    );
+
+    // 배열이나 null 등 객체 형식이 아닌 데이터 거부
+    if(
+      !decoded ||
+      typeof decoded!=='object' ||
+      Array.isArray(decoded)
+    ) {
+      return null;
+    }
+
+    // 필수 항목의 자료형 확인
+    if(
+      typeof decoded.t!=='string' ||
+      typeof decoded.m!=='string' ||
+      typeof decoded.f!=='string'
+    ) {
+      return null;
+    }
+
+    // 각 항목의 최대 길이 확인
+    if(
+      decoded.t.length>MAX_FIELD_LENGTH.t ||
+      decoded.m.length>MAX_FIELD_LENGTH.m ||
+      decoded.f.length>MAX_FIELD_LENGTH.f
+    ) {
+      return null;
+    }
+
+    // 허용한 세 항목만 반환
+    return {
+      t:decoded.t,
+      m:decoded.m,
+      f:decoded.f
+    };
+
+  } catch(e) {
+    return null;
+  }
+}
+
+
+// ==================================================
+// 15. 토스트 메시지
+// ==================================================
+
+function showToast(text) {
+
+  var toast=document.createElement('div');
+  toast.className='toast';
+  toast.textContent=text;
+
+  document.body.appendChild(toast);
+
+  setTimeout(function() {
+    toast.remove();
+  },2500);
+}
+
+
+// ==================================================
+// 16. 덕담 공유
+// ==================================================
+
+document.getElementById('share-btn').addEventListener('click',function() {
+
+  // 입력값 길이를 다시 확인해 공유 데이터 생성
+  var to=document.getElementById('to-input').value.trim().slice(0,15)||'소중한 분께';
+
+  var msg=document.getElementById('msg-input').value.trim().slice(0,120)||
+    '따뜻한 동지 팥죽 한 그릇 드시고, 올 한 해 나쁜 액운은 모두 털어내세요! 작은 설 복 많이 받으세요';
+
+  var from=document.getElementById('from-input').value.trim().slice(0,15)||'마음을 담아';
+
+  var payload=encodeData({
+    t:to,
+    m:msg,
+    f:from
+  });
+
+  var share=new URL(window.location.href);
+
+  share.search='';
+  share.searchParams.set('p',payload);
+
+  var shareUrl=share.toString();
+
+  if(navigator.clipboard&&window.isSecureContext) {
+
+    navigator.clipboard.writeText(shareUrl).then(function() {
+      playRetroSound('clear');
+      showToast('📋 팥죽 배달 링크가 복사되었습니다!');
+    }).catch(function() {
+      prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+    });
+
+  } else {
+    prompt('아래 링크를 복사해서 카카오톡 등으로 보내세요!',shareUrl);
+  }
+
+});
+
+
+// ==================================================
+// 17. 처음부터 다시
+// ==================================================
+
+function restartProcess() {
+
+  state.step=1;
+  state.count=0;
+  state.maxCount=5;
+  state.saealsim=0;
+  state.stirOffset=0;
+  state.animFrame=0;
+
+  document.getElementById('to-input').value='';
+  document.getElementById('msg-input').value='';
+  document.getElementById('from-input').value='';
+
+  document.getElementById('cook-mode').classList.remove('hidden');
+  document.getElementById('write-mode').classList.add('hidden');
+  document.getElementById('view-mode').classList.add('hidden');
+
+  document.getElementById('tap-hint').classList.remove('hidden');
+
+  document.getElementById('main-title').textContent='가마솥 팥죽 끓이기';
+  document.getElementById('main-subtitle').textContent='정성을 담아 팥죽을 끓여 액운을 쫓아내세요!';
+
+  if(window.history&&window.history.replaceState) {
+    window.history.replaceState({},'',window.location.pathname);
+  }
+
+  updateUI();
+}
+
+document.getElementById('restart-btn-cook').addEventListener('click',restartProcess);
+document.getElementById('restart-btn-write').addEventListener('click',restartProcess);
+document.getElementById('make-own-btn').addEventListener('click',restartProcess);
+
+
+// ==================================================
+// 18. 초기화 및 배달받은 링크 처리
+// ==================================================
+
+function init() {
+
+  var params=new URLSearchParams(window.location.search);
+  var p=params.get('p');
+
+  // URL 데이터 검증은 decodeData 내부에서도 수행
+  var data=p?decodeData(p):null;
+
+  if(data) {
+
+    state.step=4;
+
+    document.getElementById('cook-mode').classList.add('hidden');
+    document.getElementById('write-mode').classList.add('hidden');
+    document.getElementById('tap-hint').classList.add('hidden');
+    document.getElementById('view-mode').classList.remove('hidden');
+
+    document.getElementById('main-title').textContent='동지 팥죽이 도착했어요!';
+    document.getElementById('main-subtitle').textContent='액운을 막아주는 따뜻한 한 그릇입니다.';
+
+    document.getElementById('view-to').textContent='To. '+data.t;
+    document.getElementById('view-msg').textContent=data.m;
+    document.getElementById('view-from').textContent='From. '+data.f;
+
+  } else {
+    updateUI();
+  }
+
+  drawScene();
+}
+
+init();
+
+</script>
+</body>
+</html>
